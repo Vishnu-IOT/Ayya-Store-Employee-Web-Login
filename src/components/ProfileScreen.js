@@ -8,6 +8,7 @@ import { fetchProfileAPI } from '../helper.js/api';
 import Lottie from 'lottie-react';
 import loading from '../lottie/loading.json';
 import { useNavigate } from 'react-router-dom';
+import logo from '../assets/avatar.avif';
 
 function ProfileScreen({ setUser }) {
   const navigate = useNavigate();
@@ -69,7 +70,7 @@ function ProfileScreen({ setUser }) {
             <div className="profile-avatar">
               <img
                 style={{ height: '100%' }}
-                src={users?.user.profile_image}
+                src={users?.user.profile_image || logo}
                 alt={users?.user.name}
               />
             </div>

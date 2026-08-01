@@ -53,9 +53,9 @@ export const OverviewScreen = () => {
     const a =
       Math.sin(dLat / 2) * Math.sin(dLat / 2) +
       Math.cos(toRad(lat1)) *
-        Math.cos(toRad(lat2)) *
-        Math.sin(dLon / 2) *
-        Math.sin(dLon / 2);
+      Math.cos(toRad(lat2)) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
 
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 
@@ -282,43 +282,62 @@ export const OverviewScreen = () => {
       year: 'numeric',
     });
 
+  const userDetails = JSON.parse(localStorage.getItem('user'));
+
   const handleAction = (type) => {
     const now = new Date();
     setActionTime(now);
     setActionType(type);
     setLoadingState(true);
 
+    // 🚗 Positions that DON'T need lat/lon check
+    const noLocationCheckPositions = [
+      'Driver',
+      'Godown Inch',
+      'Delivery',
+      'HR',
+      'Cashier',
+      'Supervisor',
+      'Sales',
+    ];
+
+    const userPosition = userDetails?.position || '';
+    const skipLocationCheck = noLocationCheckPositions.includes(userPosition);
+
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         const { latitude, longitude } = pos.coords;
 
-        const OFFICE_LAT = distanceData?.data.lat;
-        const OFFICE_LON = distanceData?.data.lon;
-        const MAX_DISTANCE = distanceData?.data.meter;
-        // console.log(OFFICE_LAT, OFFICE_LON, MAX_DISTANCE);
+        // ❌ Skip distance check for field positions
+        if (!skipLocationCheck) {
+          console.log('Checking distance for office location...');
+          const OFFICE_LAT = distanceData?.data.lat;
+          const OFFICE_LON = distanceData?.data.lon;
+          const MAX_DISTANCE = distanceData?.data.meter;
 
-        if (!OFFICE_LAT || !OFFICE_LON || !MAX_DISTANCE) {
-          setLoadingState(false);
-          alert('Office location not available');
-          return;
-        }
+          if (!OFFICE_LAT || !OFFICE_LON || !MAX_DISTANCE) {
+            setLoadingState(false);
+            alert('Office location not available');
+            return;
+          }
 
-        // if (accuracy > 50) {
-        //   alert('Low GPS accuracy, try again');
-        //   return;
-        // }
+          // if (accuracy > 50) {
+          //   alert('Low GPS accuracy, try again');
+          //   return;
+          // }
 
-        const distance = getDistanceInMeters(
-          OFFICE_LAT,
-          OFFICE_LON,
-          latitude,
-          longitude
-        );
+          const distance = getDistanceInMeters(
+            OFFICE_LAT,
+            OFFICE_LON,
+            latitude,
+            longitude
+          );
 
-        if (distance > MAX_DISTANCE) {
-          setLoadingState(false);
-          alert(`You are too far from office (${Math.round(distance)} meters)`);
-          return;
+          if (distance > MAX_DISTANCE) {
+            setLoadingState(false);
+            alert(`You are too far from office (${Math.round(distance)} meters)`);
+            return;
+          }
         }
 
         let updatedData = { ...checkData };
@@ -343,16 +362,13 @@ export const OverviewScreen = () => {
         if (type === 'break') {
           updatedData = {
             ...updatedData,
-            type: onBreak ? 'breakout' : 'breakin', // 👈 toggle
+            type: onBreak ? 'breakout' : 'breakin',
           };
         }
 
         setCheckData(updatedData);
-
         setLoadingState(false);
-
         setOpenDialog(true);
-
         setLiveLocation('Fetching location...');
 
         try {
@@ -371,7 +387,7 @@ export const OverviewScreen = () => {
       },
       {
         enableHighAccuracy: true,
-        timeout: 10000, // ⬅️ important
+        timeout: 10000,
         maximumAge: 0,
       }
     );
@@ -611,13 +627,12 @@ export const OverviewScreen = () => {
               <div className="log-date-row">
                 <span>{log.date}</span>
                 <div
-                  className={`badge ${
-                    log.late_checkin
-                      ? 'lates'
-                      : log.type === 'PRESENT'
-                        ? 'presents'
-                        : 'absents'
-                  }`}
+                  className={`badge ${log.late_checkin
+                    ? 'lates'
+                    : log.type === 'PRESENT'
+                      ? 'presents'
+                      : 'absents'
+                    }`}
                 >
                   {log.late_checkin
                     ? `Late ${log.late_checkin_time}`
@@ -665,13 +680,12 @@ export const OverviewScreen = () => {
               <span>{calculateWorkHours(log.check_in, log.check_out)}</span>
               <span>
                 <div
-                  className={`badge ${
-                    log.late_checkin
-                      ? 'lates'
-                      : log.type === 'PRESENT'
-                        ? 'presents'
-                        : 'absents'
-                  }`}
+                  className={`badge ${log.late_checkin
+                    ? 'lates'
+                    : log.type === 'PRESENT'
+                      ? 'presents'
+                      : 'absents'
+                    }`}
                 >
                   {log.late_checkin
                     ? `Late ${log.late_checkin_time}`

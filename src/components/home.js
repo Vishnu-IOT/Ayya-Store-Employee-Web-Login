@@ -56,7 +56,7 @@ export const HomeScreen = () => {
     });
 
   const formatTo12Hour = (timeStr) => {
-    if (!timeStr || timeStr === '-:--:--' || timeStr === '--:--:--'|| timeStr === '--:--')
+    if (!timeStr || timeStr === '-:--:--' || timeStr === '--:--:--' || timeStr === '--:--')
       return '--:--:--';
 
     const date = new Date(`1970-01-01T${timeStr}`);
@@ -76,18 +76,18 @@ export const HomeScreen = () => {
       icon: <HiOutlineDocumentReport />,
       navi: '/report',
     },
-    {
-      label: 'Permission',
-      bg: 'bg-teal',
-      icon: <FaRegUserCircle />,
-      navi: '/permission',
-    },
-    {
-      label: 'Leave',
-      bg: 'bg-orange',
-      icon: <BsSuitcase2 />,
-      navi: '/leave',
-    },
+    // {
+    //   label: 'Permission',
+    //   bg: 'bg-teal',
+    //   icon: <FaRegUserCircle />,
+    //   navi: '/permission',
+    // },
+    // {
+    //   label: 'Leave',
+    //   bg: 'bg-orange',
+    //   icon: <BsSuitcase2 />,
+    //   navi: '/leave',
+    // },
     {
       label: 'Raise Ticket',
       bg: 'bg-green',
@@ -160,14 +160,17 @@ export const HomeScreen = () => {
               <div className="status-row">
                 <span>Attendance Status</span>
                 <div
-                  className={`badge-status ${
-                    homeData?.attendance?.type === 'PRESENT'
-                      ? 'badge-present'
+                  className={`badge-status ${homeData?.attendance?.type === 'PRESENT'
+                      ? homeData?.attendance?.late_checkin
+                        ? 'badge-late'
+                        : 'badge-present'
                       : 'badge-absent'
-                  }`}
+                    }`}
                 >
                   {homeData?.attendance?.type === 'PRESENT'
-                    ? 'PRESENT'
+                    ? homeData?.attendance?.late_checkin
+                      ? `LATE ${homeData?.attendance?.late_checkin_time}`
+                      : 'PRESENT'
                     : 'ABSENT'}
                 </div>
               </div>

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { fetchProfileAPI } from '../helper.js/api';
+import logo from '../assets/avatar.avif';
 
 function MobileNav() {
   const [user, setUser] = useState(null);
@@ -24,7 +25,7 @@ function MobileNav() {
           <div className="user-avatar-placeholder">
             <img
               style={{ height: '100%' }}
-              src={user?.user.profile_image}
+              src={user?.user.profile_image || logo}
               alt={user?.user.name}
             />
           </div>
